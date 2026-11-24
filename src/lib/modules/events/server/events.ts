@@ -19,7 +19,6 @@ import { formatCampusExactTime, formatCampusSchedule } from '#lib/shared/campus-
 import { displayInitials } from '#lib/shared/display-initials.js';
 import { imageAttribution, publicImageUrl } from '#lib/server/remote-images.js';
 
-
 const discoverWith = {
 	post: { with: { author: true, group: true } },
 	location: true,

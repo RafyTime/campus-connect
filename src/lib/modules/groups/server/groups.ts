@@ -13,7 +13,6 @@ import { imageAttribution, publicImageUrl } from '#lib/server/remote-images.js';
 import { discoverPublicEventsForGroup } from '#lib/modules/events/server/events.js';
 import { groupNameKey } from '#lib/server/group-name.js';
 
-
 const groupWithMemberships = {
 	memberships: { with: { user: true } }
 } as const;
