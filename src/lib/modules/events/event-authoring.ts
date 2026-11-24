@@ -1,7 +1,7 @@
 import { fromDate, parseDateTime, toCalendarDateTime, toZoned } from '@internationalized/date';
 import type { PublicEventHost, PublicEventSummary, PublicResponseMode } from './public-event';
+import { campusTimeZone } from '#lib/shared/campus-time.js';
 
-export const campusTimeZone = 'Europe/Berlin';
 export const responseModes = ['announcement', 'interest', 'registration'] as const;
 
 export type EventFormValues = {

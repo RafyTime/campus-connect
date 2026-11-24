@@ -1,9 +1,8 @@
-import { campusTimeZone } from '#lib/modules/events/event-authoring.js';
-
-export const CAMPUS_TIME_ZONE = campusTimeZone;
+// Campus policy: Event times are entered, filtered and shown in this zone.
+export const campusTimeZone = 'Europe/Berlin';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
-	timeZone: CAMPUS_TIME_ZONE,
+	timeZone: campusTimeZone,
 	weekday: 'short',
 	day: 'numeric',
 	month: 'short',
@@ -11,14 +10,14 @@ const dateFormatter = new Intl.DateTimeFormat('en-GB', {
 });
 
 const timeFormatter = new Intl.DateTimeFormat('en-GB', {
-	timeZone: CAMPUS_TIME_ZONE,
+	timeZone: campusTimeZone,
 	hour: '2-digit',
 	minute: '2-digit',
 	hourCycle: 'h23'
 });
 
 const timeZoneFormatter = new Intl.DateTimeFormat('en-GB', {
-	timeZone: CAMPUS_TIME_ZONE,
+	timeZone: campusTimeZone,
 	timeZoneName: 'short'
 });
 
@@ -46,6 +45,6 @@ export function formatCampusExactTime(startsAt: Date, endsAt: Date): string {
 function timeZoneName(date: Date): string {
 	return (
 		timeZoneFormatter.formatToParts(date).find((part) => part.type === 'timeZoneName')?.value ??
-		CAMPUS_TIME_ZONE
+		campusTimeZone
 	);
 }

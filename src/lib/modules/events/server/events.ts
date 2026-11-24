@@ -1,6 +1,6 @@
 import { and, asc, eq, gt } from 'drizzle-orm';
 import { fromDate, parseDate, startOfWeek, toCalendarDate } from '@internationalized/date';
-import { campusTimeZone } from '#lib/modules/events/event-authoring.js';
+import { campusTimeZone } from '#lib/shared/campus-time.js';
 import {
 	discoveryDatePresets,
 	discoveryResponseModes
