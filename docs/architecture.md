@@ -41,7 +41,7 @@ Each path starts at a route and ends at its tests. A route imports a module's co
 1. `src/routes/create/+page.server.ts` redirects a Visitor to sign-in. `+page.svelte` renders `modules/events/event-details-form.svelte` with options from `loadEventAuthoringOptions`.
 2. The form submits `createEventForm` in `modules/events/events.remote.ts`. Editing uses `editEventForm`, and cancellation uses the `cancelManagedEvent` command.
 3. `createEvent` in `modules/events/server/event-authoring.ts` checks that the actor may host for the chosen Group. It parses the fields with `parseEventDetails` from `modules/events/event-authoring.ts`, which the form also uses. It then writes the `post`, `event`, `event_tag` and Location rows in one transaction.
-4. The remote function refreshes the Discover and My events queries and redirects to `/events/<id>`. Discover reads through `listPublicEvents` and `searchPublicEvents` in `modules/events/server/events.ts`.
+4. The remote function refreshes the Discover and My events queries and redirects to `/events/<id>`. Discover reads through the `listPublicEvents` query in `modules/events/events.remote.ts`, which calls `searchPublicEvents` in `modules/events/server/events.ts`.
 5. Tests: `modules/events/server/event-authoring.spec.ts`, `group-event-authoring.spec.ts` and `event-lifecycle.spec.ts`, and `e2e/event-authoring.e2e.ts`, `e2e/group-event-authoring.e2e.ts` and `e2e/event-lifecycle.e2e.ts`.
 
 ### Registration
@@ -62,11 +62,11 @@ Each path starts at a route and ends at its tests. A route imports a module's co
 
 ## Conventions
 
-**Module-local server code.** Each module keeps its server operations in `modules/<name>/server/`. SvelteKit refuses to bundle these files into browser code. Client components and types for the same module sit one level up. Remote functions sit beside the components because both sides import them.
+**Module-local server code.** Each module keeps its server operations in `modules/<name>/server/`. SvelteKit refuses to bundle these files into browser code. Client components and types for the same module sit one level up. Remote functions sit beside the components because both sides import them. A few server operations call another module's server code directly: `groups/server/groups.ts` and `participation/server/participation.ts` read Events through `events/server/events.ts`, and `events/server/event-authoring.ts` reads a selected address through `locations/server/geocoding.ts`.
 
 **Central exceptions.** Policy and infrastructure that several modules share stay in `src/lib/server/`: the database client and schema, the injected `Clock`, the campus Tag and Location catalog, the Group-name key from [ADR 0002](adr/0002-unicode-group-name-uniqueness.md), remote-image policy, seed and fixture writers, and test helpers. The database and Better Auth instances are created on first use, as [ADR 0001](adr/0001-lazy-runtime-initialization.md) requires. Use `getDb()` and `getAuth()` rather than module-level instances.
 
-**Direct imports.** Code imports the file that defines a function through the `#lib/*` mapping in `package.json`, with an explicit `.js` extension. Imports within one module may stay relative. Modules have no catch-all barrel files. The exceptions are the generated `components/ui/*/index.ts` files and `server/db/schema.ts`, which combines the two Drizzle schema files.
+**Direct imports.** Code imports the file that defines a function, usually through the `#lib/*` mapping in `package.json` with an explicit `.js` extension. Files in the same `server/` directory import each other relatively without an extension, So do `fixtures.ts`, `db/`, `seed/` and the fixture CLIs in `src/lib/server/`. Other same-directory imports may be relative or use `#lib/*`. Modules have no catch-all barrel files. The exceptions are the generated `components/ui/*/index.ts` files and `server/db/schema.ts`, which combines the two Drizzle schema files.
 
 **Operation tests.** A server operation's tests sit beside it as `*.spec.ts` and call the operation with a disposable database, usually the in-memory one from `server/testing/database.ts`, and a test clock from `server/testing/clock.ts`. Vitest runs every `src/**/*.{test,spec}.{js,ts}` file in one Node project.
 

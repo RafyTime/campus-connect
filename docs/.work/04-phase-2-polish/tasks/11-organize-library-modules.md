@@ -43,7 +43,7 @@ Commits: `670e763` moves files and updates imports, and `ec5a9dd` corrects timez
 
 **Import deviation.** Same-module imports keep the original relative style. Relative imports that crossed a module boundary after the move, such as `../../../server/remote-images`, were rewritten as direct `#lib/...` imports to keep them traceable. No barrels or wrappers were added.
 
-**Config and references updated:** the `auth:schema` config path, the Vite manifest key in `e2e/event-maps.e2e.ts` (`src/lib/modules/locations/event-map.ts`) and the service-worker `offline.html?raw` import. The seed and fixture CLI paths are unchanged. Historical evidence files under `docs/evidence/` still cite the old paths as records of earlier checks. Permanent documentation is refreshed in ticket 12.
+**Config and references updated:** the `auth:schema` config path, the Vite manifest key in `e2e/event-maps.e2e.ts` (`src/lib/modules/locations/event-map.ts`) and the service-worker `offline.html?raw` import. The seed and fixture CLI paths are unchanged. Historical evidence files under `docs/evidence/` still cite the old paths as records of earlier checks. Permanent documentation is refreshed in ticket 13.
 
 **Timezone.** `campusTimeZone = 'Europe/Berlin'` is now owned by `shared/campus-time.ts`. Event authoring and server discovery import it from there. The redundant `CAMPUS_TIME_ZONE` alias was removed. The value and formatting are unchanged.
 
