@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { chooseOption, usePlainTextLocation } from './event-form.testing';
+import { chooseOption, usePlainTextLocation } from './support/event-form.testing';
 
 // These audits traverse several routes and scan them in the shared release runner.
 test.setTimeout(60_000);

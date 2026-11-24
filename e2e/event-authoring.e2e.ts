@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseOption, usePlainTextLocation } from './event-form.testing';
+import { chooseOption, usePlainTextLocation } from './support/event-form.testing';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 

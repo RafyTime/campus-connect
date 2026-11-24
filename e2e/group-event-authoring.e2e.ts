@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { chooseOption, usePlainTextLocation } from './event-form.testing';
+import { chooseOption, usePlainTextLocation } from './support/event-form.testing';
 
 // The styled Host select submits through this hidden field.
 const hostInput = (page: Page) => page.locator('input[type="hidden"][name^="hostGroupId"]');

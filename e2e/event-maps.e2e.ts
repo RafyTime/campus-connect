@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import type { StyleSpecification } from 'maplibre-gl';
-import { chooseOption } from './event-form.testing';
+import { chooseOption } from './support/event-form.testing';
 
 // Resolve the deployed asset to exercise script failure without depending on a build hash.
 function mapAssets() {

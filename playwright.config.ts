@@ -43,5 +43,7 @@ export default defineConfig({
 			}
 		}
 	],
-	testMatch: '**/*.e2e.{ts,js}'
+	// Journeys sit directly in e2e/; the two-build update suite in e2e/updates has its own config.
+	testDir: './e2e',
+	testMatch: '*.e2e.ts'
 });
