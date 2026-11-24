@@ -226,6 +226,6 @@ export const geocodingThrottle = sqliteTable('geocoding_throttle', {
 export const geocodingCache = sqliteTable('geocoding_cache', {
 	key: text('key').primaryKey(),
 	results: text('results', { mode: 'json' })
-		.$type<import('#lib/geocoding.js').GeocodingResult[]>()
+		.$type<import('#lib/modules/locations/geocoding.js').GeocodingResult[]>()
 		.notNull()
 });

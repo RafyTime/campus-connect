@@ -6,13 +6,13 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Alert from '#lib/components/ui/alert/index.js';
-	import HostAvatar from '#lib/components/host-avatar.svelte';
-	import EventMap from '#lib/components/event-map.svelte';
-	import { capacityStateIcon, eventStatusIcon } from '#lib/event-icons.js';
-	import { eventStatusLabel, responseModeLabel } from '#lib/event-labels.js';
-	import RegistrationControls from '#lib/components/registration-controls.svelte';
-	import InterestControls from '#lib/components/interest-controls.svelte';
-	import { loadPublicEvent } from '#lib/events.remote.js';
+	import HostAvatar from '#lib/shared/host-avatar.svelte';
+	import EventMap from '#lib/modules/locations/event-map.svelte';
+	import { capacityStateIcon, eventStatusIcon } from '#lib/modules/events/event-icons.js';
+	import { eventStatusLabel, responseModeLabel } from '#lib/modules/events/event-labels.js';
+	import RegistrationControls from '#lib/modules/participation/registration-controls.svelte';
+	import InterestControls from '#lib/modules/participation/interest-controls.svelte';
+	import { loadPublicEvent } from '#lib/modules/events/events.remote.js';
 
 	const event = $derived(await loadPublicEvent(page.params.eventId ?? ''));
 </script>

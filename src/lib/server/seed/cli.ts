@@ -1,6 +1,6 @@
 import { createDb } from '../db/client';
 import { systemClock } from '../clock';
-import { seedCampusConnect } from '../seed';
+import { seedCampusConnect } from './seed';
 
 const databaseUrl = process.env.DATABASE_URL;
 

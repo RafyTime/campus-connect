@@ -1,11 +1,11 @@
 import { eq } from 'drizzle-orm';
-import { missingWikimediaAvatarUrl } from '#lib/server/application/remote-images.js';
+import { missingWikimediaAvatarUrl } from '#lib/server/remote-images.js';
 import { campusLocations, campusTags } from '#lib/server/campus-catalog.js';
 import type { Clock } from '#lib/server/clock.js';
 import type { Database } from '#lib/server/db/index.js';
 import { group } from '#lib/server/db/schema.js';
 import { insertPublicPersonalEvent, insertUser } from '#lib/server/fixtures.js';
-import { demonstrationAuthors } from '#lib/server/seed.js';
+import { demonstrationAuthors } from '#lib/server/seed/seed.js';
 
 const hour = 60 * 60 * 1000;
 

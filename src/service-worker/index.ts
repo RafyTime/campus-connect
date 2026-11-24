@@ -1,7 +1,7 @@
 import { self } from '$app/service-worker';
 import { version } from '$app/env';
 import { immutable } from '$app/manifest';
-import offlinePage from '../lib/offline.html?raw';
+import offlinePage from '../lib/shell/offline.html?raw';
 
 const prefix = 'campus-connect-shell-';
 const cacheName = `${prefix}${version}`;

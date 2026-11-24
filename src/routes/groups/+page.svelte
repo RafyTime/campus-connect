@@ -1,7 +1,7 @@
 <script lang="ts">
-	import GroupCard from '#lib/components/group-card.svelte';
-	import GroupsEmpty from '#lib/components/groups-empty.svelte';
-	import { listPublicGroups } from '#lib/groups.remote.js';
+	import GroupCard from '#lib/modules/groups/group-card.svelte';
+	import GroupsEmpty from '#lib/modules/groups/groups-empty.svelte';
+	import { listPublicGroups } from '#lib/modules/groups/groups.remote.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { page } from '$app/state';
 

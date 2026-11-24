@@ -9,7 +9,7 @@ function mapAssets() {
 	const manifest = JSON.parse(
 		readFileSync('.svelte-kit/output/client/.vite/manifest.json', 'utf8')
 	) as Record<string, { file: string; css?: string[] }>;
-	return manifest['src/lib/components/event-map.ts'];
+	return manifest['src/lib/modules/locations/event-map.ts'];
 }
 
 // Replace the external style with a small style exercising the real renderer and tile requests.

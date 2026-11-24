@@ -4,13 +4,13 @@
 	import { navigating, page } from '$app/state';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { onMount } from 'svelte';
-	import DiscoverEmpty from '#lib/components/discover-empty.svelte';
-	import DiscoverFilters from '#lib/components/discover-filters.svelte';
-	import type { DiscoveryFilterKey } from '#lib/event-filter-options.js';
-	import EventCard from '#lib/components/event-card.svelte';
+	import DiscoverEmpty from '#lib/modules/events/discover-empty.svelte';
+	import DiscoverFilters from '#lib/modules/events/discover-filters.svelte';
+	import type { DiscoveryFilterKey } from '#lib/modules/events/event-filter-options.js';
+	import EventCard from '#lib/modules/events/event-card.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import { listPublicEvents } from '#lib/events.remote.js';
+	import { listPublicEvents } from '#lib/modules/events/events.remote.js';
 
 	// Filters require client handlers; enable them once those handlers are mounted.
 	let hydrated = $state(false);

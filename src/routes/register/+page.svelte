@@ -4,9 +4,9 @@
 	import * as Field from '#lib/components/ui/field/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
-	import { registerAccount } from '#lib/accounts.remote.js';
-	import { authenticationHref } from '#lib/auth-paths.js';
-	import AccountPage from '#lib/components/account-page.svelte';
+	import { registerAccount } from '#lib/modules/accounts/accounts.remote.js';
+	import { authenticationHref } from '#lib/modules/accounts/auth-paths.js';
+	import AccountPage from '#lib/modules/accounts/account-page.svelte';
 
 	let { data }: { data: { returnTo: string } } = $props();
 
