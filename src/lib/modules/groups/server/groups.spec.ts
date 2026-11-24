@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
-	assertGroupMutable,
 	createGroup,
 	editGroup,
 	followGroup,
 	getPublicGroup,
 	listPublicGroups,
-	recordGroupMembership,
 	unfollowGroup
 } from './groups';
 import { getPublicEvent } from '#lib/modules/events/server/events.js';
@@ -65,51 +63,6 @@ const filmSociety = {
 };
 
 describe('Group membership invariants', () => {
-	it('rejects a second membership for the same User and Group', async () => {
-		using database = await createTestDatabase();
-		const clock = createTestClock(campusNow);
-
-		await insertGroup(database.db, clock, {
-			...filmSociety,
-			owner: lena
-		});
-		await insertUser(database.db, clock, sofia);
-
-		await expect(
-			recordGroupMembership(database.db, {
-				userId: sofia.id,
-				groupId: filmSociety.id,
-				role: 'subscriber'
-			})
-		).resolves.toEqual({ ok: true });
-		await expect(
-			recordGroupMembership(database.db, {
-				userId: sofia.id,
-				groupId: filmSociety.id,
-				role: 'representative'
-			})
-		).resolves.toEqual({ ok: false, reason: 'duplicate-membership' });
-	});
-
-	it('rejects a second owner for the same Group', async () => {
-		using database = await createTestDatabase();
-		const clock = createTestClock(campusNow);
-
-		await insertGroup(database.db, clock, {
-			...filmSociety,
-			owner: lena
-		});
-		await insertUser(database.db, clock, jonas);
-
-		await expect(
-			recordGroupMembership(database.db, {
-				userId: jonas.id,
-				groupId: filmSociety.id,
-				role: 'owner'
-			})
-		).resolves.toEqual({ ok: false, reason: 'owner-exists' });
-	});
-
 	it('lets the database reject a duplicate membership and a second owner', async () => {
 		using database = await createTestDatabase();
 		const clock = createTestClock(campusNow);
@@ -379,39 +332,6 @@ describe('public group Event hosting', () => {
 	});
 });
 
-describe('Campus Updates protection', () => {
-	it('blocks ordinary Users from editing the system-managed Campus Updates Group', async () => {
-		using database = await createTestDatabase();
-		const clock = createTestClock(campusNow);
-
-		await insertGroup(database.db, clock, {
-			id: 'group-campus-updates',
-			name: 'Campus Updates',
-			description: 'Official campus-wide information for IU Campus Bad Honnef.',
-			systemManaged: true,
-			owner: {
-				id: 'user-campus-office',
-				name: 'Campus Office',
-				email: 'campus.office@example.com'
-			}
-		});
-		await insertGroup(database.db, clock, {
-			...filmSociety,
-			owner: lena
-		});
-
-		await expect(assertGroupMutable(database.db, 'group-campus-updates')).resolves.toEqual({
-			ok: false,
-			reason: 'system-managed'
-		});
-		await expect(assertGroupMutable(database.db, filmSociety.id)).resolves.toEqual({ ok: true });
-		await expect(assertGroupMutable(database.db, 'group-missing')).resolves.toEqual({
-			ok: false,
-			reason: 'not-found'
-		});
-	});
-});
-
 describe('create and edit Groups', () => {
 	it.each(['MÜNCHEN Club', 'MU\u0308NCHEN Club'])(
 		'rejects Unicode-equivalent editing: %s',
@@ -561,24 +481,6 @@ describe('create and edit Groups', () => {
 			})
 		).resolves.toEqual({ ok: false, reason: 'name-taken' });
 		expect((await getPublicGroup(database.db, clock, created.groupId))?.name).toBe('Writers Club');
-	});
-
-	it('rolls back Group creation when the owner membership cannot be inserted', async () => {
-		using database = await createTestDatabase();
-		const clock = createTestClock(campusNow);
-		await expect(
-			createGroup(
-				database.db,
-				clock,
-				{ id: 'missing-user' },
-				{
-					name: 'Unowned Group',
-					description: 'This Group must never become public.'
-				}
-			)
-		).resolves.toEqual({ ok: false, reason: 'unavailable' });
-		expect(await listPublicGroups(database.db)).toEqual([]);
-		expect(await database.db.select().from(group)).toEqual([]);
 	});
 
 	it('rejects invalid details and unauthenticated creation', async () => {

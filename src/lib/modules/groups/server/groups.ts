@@ -5,8 +5,6 @@ import type { GroupMembershipRole } from '#lib/server/db/domain.schema.js';
 import type { Clock } from '#lib/server/clock.js';
 import type {
 	GroupFollowResult,
-	GroupMembershipRecordResult,
-	GroupMutationAccess,
 	PublicGroupDetail,
 	PublicGroupSummary
 } from '#lib/modules/groups/public-group.js';
@@ -17,8 +15,6 @@ import { groupNameKey } from '#lib/server/group-name.js';
 
 export type {
 	GroupFollowResult,
-	GroupMembershipRecordResult,
-	GroupMutationAccess,
 	PublicGroupDetail,
 	PublicGroupOwner,
 	PublicGroupSummary
@@ -164,32 +160,6 @@ export async function getPublicGroup(
 	};
 }
 
-export async function recordGroupMembership(
-	db: Database,
-	input: { userId: string; groupId: string; role: GroupMembershipRole }
-): Promise<GroupMembershipRecordResult> {
-	const existing = await db.query.groupMembership.findFirst({
-		where: and(eq(groupMembership.userId, input.userId), eq(groupMembership.groupId, input.groupId))
-	});
-
-	if (existing) {
-		return { ok: false, reason: 'duplicate-membership' };
-	}
-
-	if (input.role === 'owner') {
-		const owner = await db.query.groupMembership.findFirst({
-			where: and(eq(groupMembership.groupId, input.groupId), eq(groupMembership.role, 'owner'))
-		});
-
-		if (owner) {
-			return { ok: false, reason: 'owner-exists' };
-		}
-	}
-
-	await db.insert(groupMembership).values(input);
-	return { ok: true };
-}
-
 export async function followGroup(
 	db: Database,
 	actor: { id: string } | null,
@@ -311,20 +281,6 @@ function isUniqueConstraint(error: unknown): boolean {
 	const cause = error instanceof Error && error.cause instanceof Error ? error.cause.message : '';
 	const message = error instanceof Error ? `${error.message}\n${cause}` : String(error);
 	return /UNIQUE/i.test(message);
-}
-
-export async function assertGroupMutable(
-	db: Database,
-	groupId: string
-): Promise<GroupMutationAccess> {
-	const row = await db.query.group.findFirst({
-		where: eq(group.id, groupId)
-	});
-
-	if (!row) return { ok: false, reason: 'not-found' };
-	// Campus Updates stays readable without membership and is not editable by ordinary Users.
-	if (row.systemManaged) return { ok: false, reason: 'system-managed' };
-	return { ok: true };
 }
 
 type LoadedGroup = {

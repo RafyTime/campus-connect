@@ -22,14 +22,6 @@ export type PublicGroupDetail = PublicGroupSummary & {
 	viewerRole: 'owner' | 'representative' | 'subscriber' | null;
 };
 
-export type GroupMutationAccess =
-	| { ok: true }
-	| { ok: false; reason: 'not-found' | 'system-managed' };
-
-export type GroupMembershipRecordResult =
-	| { ok: true }
-	| { ok: false; reason: 'duplicate-membership' | 'owner-exists' };
-
 export type GroupFollowResult =
 	| { ok: true; following: boolean; subscriberCount: number }
 	| {
