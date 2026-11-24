@@ -10,15 +10,9 @@ Read the repository's domain documentation before exploring or updating docs.
 
 ## Layout
 
-This is a single-context repository:
+This is a single-context repository. Domain code lives in `src/lib/modules/<name>/`, one folder per area (Events, Participation, Groups, Accounts, Locations), with server operations in its `server/` folder. Shared server policy and infrastructure live in `src/lib/server/`.
 
-```text
-/
-├── GLOSSARY.md
-├── docs/
-│   └── adr/
-└── src/
-```
+Before tracing or moving code, read `docs/architecture.md`. It has the directory map, the reading paths from route to test, and the import and test conventions.
 
 ## Vocabulary
 

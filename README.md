@@ -6,18 +6,25 @@ Phase 1 is complete and approved. The tutor confirmed that the concept meets the
 
 ## Current status
 
-The repository implements the Phase 2 development baseline:
+The source in this repository implements these Phase 2 capabilities:
 
-- SvelteKit 3/Svelte 5, TypeScript, Tailwind CSS, and shadcn-svelte are configured.
-- Better Auth provides the initial email/password authentication foundation.
-- Drizzle ORM and SQLite include Better Auth tables plus public personal Event records.
-- Visitors can browse seeded public personal Events on Discover and open Event details without an account.
+- Visitors browse, search and filter public Events on Discover, open Event details, and browse Groups.
+- Users register, sign in, sign out and change their display name with Better Auth email/password accounts.
+- Creators publish, edit and cancel personal Events and Group Events, and manage them under My events.
+- Users create and edit Groups and subscribe to or unsubscribe from them.
+- Users record interest in Events or register against a capacity. My activity lists their Participation.
+- Creators can search for an address explicitly. Mapped Locations show on an Event map, and plain-text Locations remain available.
+- The app installs as a progressive web app with an offline page and user-controlled updates.
 - GitHub Actions runs the quality checks on every push and on pull requests to `main`.
-- The recorded Railway arrangement deploys `main` after CI and mounts `/data` for SQLite.
 
-Accounts, Groups, personal and Group Event authoring, Group subscriptions, and Event filtering are implemented. Event participation remains a later Phase 2 ticket.
+These statements describe local source and its tests, not the live service. The recorded Railway arrangement deploys `main` after CI and mounts `/data` for SQLite; see [deployment.md](docs/deployment.md). The SvelteKit 3 upgrade is verified locally and awaits a separately authorized release. See [the upgrade evidence](docs/evidence/toolchain-upgrade-02.md).
 
-The SvelteKit 3 upgrade is verified locally and awaits a separately authorized release. This page does not describe a verified inventory of the live service. See [the upgrade evidence](docs/evidence/toolchain-upgrade-02.md).
+## Documentation
+
+- [Architecture guide](docs/architecture.md): the [directory map](docs/architecture.md#directory-map), reading paths for Event publication, registration and Location search, and code conventions.
+- [Glossary](GLOSSARY.md): domain terms used in code, tests and docs.
+- [Architecture decision records](docs/adr/): lazy runtime initialization and Unicode Group-name uniqueness.
+- [Deployment](docs/deployment.md): release and production database procedure.
 
 ## Stack
 
@@ -104,7 +111,7 @@ vp run db:seed     # routine setup: create missing demonstration records, keep e
 vp run db:studio   # visually inspect local database
 ```
 
-The committed migrations create Better Auth's `user`, `session`, `account`, and `verification` tables plus the public personal Event records (`post`, `event`, `tag`, `event_tag`, and `location`). The seed is routine setup. It creates demonstration records that are missing by stable identifier and leaves existing ones untouched: manual edits, Event dates, Group subscriptions and Participation survive a re-run. A seeded Event's demonstration Participation and a seeded Group's memberships are created only together with that Event or Group. Routine seeding never refreshes dates or resets demonstration state; that needs a separate, deliberate operation.
+The committed migrations create Better Auth's `user`, `session`, `account`, and `verification` tables plus the application tables: `campus_group`, `group_membership`, `post`, `event`, `tag`, `event_tag`, `location`, `participation`, `geocoding_cache` and `geocoding_throttle`. The seed is routine setup. It creates demonstration records that are missing by stable identifier and leaves existing ones untouched: manual edits, Event dates, Group subscriptions and Participation survive a re-run. A seeded Event's demonstration Participation and a seeded Group's memberships are created only together with that Event or Group. Routine seeding never refreshes dates or resets demonstration state; that needs a separate, deliberate operation.
 
 Failure and security examples (a deliberately missing image and literal HTML/script text) are not part of the demonstration. The browser tests add them to their disposable database with `src/lib/server/testing/adversarial-fixtures/cli.ts`, which deliberately overwrites its records. Never run it, or other `testing/` commands, against a real database.
 
