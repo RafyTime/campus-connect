@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { resolveReturnPath } from '#lib/modules/accounts/server/accounts.js';
+import { resolveReturnPath } from './accounts';
 
 export function loadVisitorAuthenticationPage(
 	user: { id: string } | null | undefined,

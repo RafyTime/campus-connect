@@ -15,8 +15,6 @@ const hour = 60 * 60 * 1000;
 /** Routine seeding establishes missing demonstration records and never overwrites existing ones. */
 const routine = { existing: 'preserve' } as const;
 
-export { campusTags, campusLocations } from '../campus-catalog';
-
 const tags = Object.fromEntries(campusTags.map((campusTag) => [campusTag.id, campusTag]));
 const locations = Object.fromEntries(
 	campusLocations.map((campusLocation) => [campusLocation.id, campusLocation])

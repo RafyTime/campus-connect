@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vite-plus/test';
-import { createAuth } from '#lib/modules/accounts/server/auth.js';
+import { createAuth } from './auth';
 import { createTestDatabase } from '#lib/server/testing/database.js';
 import { hashPassword } from 'better-auth/crypto';
 import { user, account } from '#lib/server/db/schema.js';

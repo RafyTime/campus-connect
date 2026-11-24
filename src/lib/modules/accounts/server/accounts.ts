@@ -1,5 +1,5 @@
 import { APIError } from 'better-auth/api';
-import type { getAuth } from '#lib/modules/accounts/server/auth.js';
+import type { getAuth } from './auth';
 
 const fallbackReturnPath = '/';
 const displayNameMinLength = 2;
