@@ -49,7 +49,7 @@ Use the global `vp` command for the workflow below. It selects the declared envi
 | Preview the build locally                          | `vp preview`                               |
 | Format files                                       | `vp fmt .`                                 |
 | Run Oxlint                                         | `vp lint .`                                |
-| Run unit and browser-component tests               | `vp test --run`                            |
+| Run unit and operation tests                       | `vp test --run`                            |
 | Run the complete acceptance gate                   | `vp run quality`                           |
 
 Commit dependency and lockfile changes together. `vp preview` is a local preview; `vp run start` runs the built Node adapter server.
@@ -78,7 +78,7 @@ Node does not automatically load `.env`. The explicit `--env-file` supplies `DAT
 
 The Node adapter no longer consumes its former `ORIGIN` setting. The application deliberately retains `ORIGIN` for both the build configuration and Better Auth. CSRF protection remains enabled without cross-origin exceptions. See [deployment.md](docs/deployment.md) before preparing a release.
 
-Run custom package tasks with `vp run <name>`, such as `vp run test:install`. `vp run check` runs Svelte/type checking. `vp run lint` checks formatting, Oxlint, and Svelte-aware ESLint template rules. `vp run test` includes unit, browser-component, and end-to-end tests; `vp run test:e2e` runs the end-to-end suite alone. Built-ins such as `vp check`, `vp lint`, and `vp test` do not invoke these custom tasks. Use `vp run quality` for acceptance.
+Run custom package tasks with `vp run <name>`, such as `vp run test:install`. `vp run check` runs Svelte/type checking. `vp run lint` checks formatting, Oxlint, and Svelte-aware ESLint template rules. `vp run test` includes unit, two-build update, and end-to-end tests; `vp run test:e2e` runs the end-to-end suite alone. Built-ins such as `vp check`, `vp lint`, and `vp test` do not invoke these custom tasks. Use `vp run quality` for acceptance.
 
 `vp run test:updates` builds two isolated candidates and verifies offline-safe, user-controlled updates across browser tabs. It is included in `vp run test` and uses a temporary database and local ports 4193–4195. It rebuilds the local `build` output, so run it separately from any other local build or preview session. Physical Android/iPhone installed upgrades remain a separate manual check.
 
