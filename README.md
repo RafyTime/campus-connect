@@ -1,23 +1,14 @@
 # Campus Connect
 
-Campus Connect is an IU **Project: Java & Web Development** course project: an unofficial, event-first web application for IU Campus Bad Honnef. It brings campus events and group updates into one responsive place.
+Campus Connect is an unofficial app for students and teachers who want to see what's happening at IU Campus Bad Honnef. Browse upcoming events and discover campus groups without signing in. I built it for IU's **Project: Java & Web Development** course.
 
-Phase 1 is complete and approved. The tutor confirmed that the concept meets the phase requirements and that development may continue. The agreed scope and architecture are recorded in [the Phase 1 conception document](docs/phase-1/conception-phase.md).
+**[Try Campus Connect](https://campus-connect.rafy.dev/)**
 
-## Current status
+## Phase 2
 
-The repository implements the Phase 2 development baseline:
+With an account, you can follow groups, mark interest in events, register for events with limited capacity, and manage your responses in **My activity**. You can also publish personal events or publish on behalf of a group you manage.
 
-- SvelteKit 3/Svelte 5, TypeScript, Tailwind CSS, and shadcn-svelte are configured.
-- Better Auth provides the initial email/password authentication foundation.
-- Drizzle ORM and SQLite include Better Auth tables plus public personal Event records.
-- Visitors can browse seeded public personal Events on Discover and open Event details without an account.
-- GitHub Actions runs the quality checks on every push and on pull requests to `main`.
-- The recorded Railway arrangement deploys `main` after CI and mounts `/data` for SQLite.
-
-Accounts, Groups, personal and Group Event authoring, Group subscriptions, and Event filtering are implemented. Event participation remains a later Phase 2 ticket.
-
-The SvelteKit 3 upgrade is verified locally and awaits a separately authorized release. This page does not describe a verified inventory of the live service. See [the upgrade evidence](docs/evidence/toolchain-upgrade-02.md).
+See the [Phase 2 core release checks](docs/evidence/phase-2/checks/16-core-release.md) for the tested journeys and deployed revision, and the [Phase 1 conception](docs/phase-1/conception-phase.md) for the original scope.
 
 ## Stack
 
