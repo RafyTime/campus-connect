@@ -34,9 +34,33 @@ SvelteKit 3's Node adapter no longer reads `ORIGIN`. The Vite configuration load
 
 Railway's HTTPS proxy can forward an internal HTTP request to Node. The explicit compiled `paths.origin` makes SvelteKit's CSRF checks use the public HTTPS origin, while Better Auth's explicit runtime base URL keeps authentication and cookies on that origin. This setup does not depend on adapter `ORIGIN`, `PROTOCOL_HEADER`, or `HOST_HEADER`, and does not opt into Better Auth's dynamic forwarded-host handling. Keep CSRF protection enabled with no wildcard trusted origins.
 
-These instructions describe the release configuration. This toolchain migration does not apply Railway settings, deploy, access production data, or run production migrations. Default browser tests build and preview at `http://127.0.0.1:4173` using a disposable database. Explicit built Node verification uses `http://127.0.0.1:4183` and the same existing fixture without rebuilding. The README gives matching local startup examples; [ticket 02 evidence](evidence/toolchain-upgrade-02.md) provides the isolated unavailable-database verification commands.
+These instructions describe the release configuration. This toolchain migration does not apply Railway settings, deploy, access production data, or run production migrations. Default browser tests build and preview at `http://127.0.0.1:4173` using a disposable database. Explicit built Node verification uses `http://127.0.0.1:4183` and the same existing fixture without rebuilding. [Preview a production build locally](#preview-a-production-build-locally) gives matching startup examples; [ticket 02 evidence](evidence/toolchain-upgrade-02.md) provides the isolated unavailable-database verification commands.
 
 Do not commit Railway secrets or a production database file. Do not configure restrictive Railway watch paths for this single-service repository: migrations, dependency changes, configuration, and static assets can all require a deployment, not just `src/` changes.
+
+## Preview a production build locally
+
+Use the same `ORIGIN` at build time and runtime, including the port in the browser's URL. Vite loads `.env` and the selected mode's env files, with process environment values taking precedence. The development example uses `http://localhost:5173`.
+
+For a local production preview in PowerShell, set the preview origin before building and keep it set while preview runs:
+
+```powershell
+$env:ORIGIN = 'http://127.0.0.1:4173'
+vp build
+vp preview --host 127.0.0.1
+```
+
+To run the actual built Node server in PowerShell, first migrate and seed the database using [Local setup](../README.md#local-setup), then run:
+
+```powershell
+$env:ORIGIN = 'http://127.0.0.1:4183'
+vp build
+$env:HOST = '127.0.0.1'
+$env:PORT = '4183'
+vp env exec node --env-file=.env build/index.js
+```
+
+Node does not automatically load `.env`. The explicit `--env-file` supplies `DATABASE_URL` and your `BETTER_AUTH_SECRET`; the exported `ORIGIN` takes precedence over the file. `vp run start` instead expects all runtime values already exported by the shell or hosting platform. Rebuild after changing the public origin. After stopping the local server, restore `ORIGIN` to `http://localhost:5173` before returning to `vp dev`.
 
 ## Why database setup is lazy
 

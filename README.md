@@ -16,17 +16,28 @@ SvelteKit with the Node adapter, Svelte 5, TypeScript, Tailwind CSS, shadcn-svel
 
 ## Local setup
 
-Install the [global Vite+ CLI](https://viteplus.dev/guide/global-cli) with its environment management enabled and open a new terminal. Vite+ selects Node.js 24.22.0 from `.node-version` and Bun 1.4.3 from `package.json`. Run `vp env current` to check both selections. Bun manages dependencies and runs the existing database utilities; the deployed application uses Node.
+Install the [global Vite+ CLI](https://viteplus.dev/guide/global-cli) with environment management enabled. Open a new terminal in the repository root. Run `vp env current` to confirm Vite+ selects Node.js 24.22.0 from `.node-version` and Bun 1.4.3 from `package.json`.
 
-```powershell
+Install dependencies. If you don't already have a local `.env`, copy the environment template.
+
+```sh
 vp install --frozen-lockfile
-Copy-Item .env.example .env
+cp .env.example .env # macOS and Linux
+```
+
+In PowerShell, use `Copy-Item .env.example .env` for the copy step. Replace the example `BETTER_AUTH_SECRET` before using authentication and keep `.env` out of version control.
+
+Set up the local database and start the development server:
+
+```sh
 vp run db:migrate
 vp run db:seed
 vp dev
 ```
 
-Replace the example `BETTER_AUTH_SECRET` in `.env` before using authentication. Keep `.env` out of version control.
+On a fresh local database, open [http://localhost:5173](http://localhost:5173) and confirm Discover shows seeded events without signing in.
+
+## Development commands
 
 Use the global `vp` command for the workflow below. It selects the declared environment and delegates project tooling to the pinned local Vite+ 1.0.0 package.
 
@@ -43,31 +54,7 @@ Use the global `vp` command for the workflow below. It selects the declared envi
 | Run unit and browser-component tests               | `vp test --run`                            |
 | Run the complete acceptance gate                   | `vp run quality`                           |
 
-Commit dependency and lockfile changes together. `vp preview` is a local preview; `vp run start` runs the built Node adapter server.
-
-SvelteKit 3 reads `ORIGIN` into `paths.origin` when Vite loads its configuration. Better Auth reads the same value at runtime. Keep the build and server values identical to the browser's complete origin, including its port. Vite loads `.env` and the selected mode's env files, with process environment values taking precedence. The development example uses `http://localhost:5173`.
-
-For a local production preview in PowerShell, set the preview origin before building and keep it set while preview runs:
-
-```powershell
-$env:ORIGIN = 'http://127.0.0.1:4173'
-vp build
-vp preview --host 127.0.0.1
-```
-
-To run the actual built Node server in PowerShell, first migrate and seed the local database as above, then run:
-
-```powershell
-$env:ORIGIN = 'http://127.0.0.1:4183'
-vp build
-$env:HOST = '127.0.0.1'
-$env:PORT = '4183'
-vp env exec node --env-file=.env build/index.js
-```
-
-Node does not automatically load `.env`. The explicit `--env-file` supplies `DATABASE_URL` and your `BETTER_AUTH_SECRET`; the exported `ORIGIN` takes precedence over the file. `vp run start` instead expects all runtime values already exported by the shell or hosting platform. Rebuild after changing the public origin. After stopping the local server, restore `ORIGIN` to `http://localhost:5173` before returning to `vp dev`.
-
-The Node adapter no longer consumes its former `ORIGIN` setting. The application deliberately retains `ORIGIN` for both the build configuration and Better Auth. CSRF protection remains enabled without cross-origin exceptions. See [deployment.md](docs/deployment.md) before preparing a release.
+Commit dependency and lockfile changes together. See [Preview a production build locally](docs/deployment.md#preview-a-production-build-locally) for build and runtime environment settings.
 
 Run custom package tasks with `vp run <name>`, such as `vp run test:install`. `vp run check` runs Svelte/type checking. `vp run lint` checks formatting, Oxlint, and Svelte-aware ESLint template rules. `vp run test` includes unit, browser-component, and end-to-end tests; `vp run test:e2e` runs the end-to-end suite alone. Built-ins such as `vp check`, `vp lint`, and `vp test` do not invoke these custom tasks. Use `vp run quality` for acceptance.
 
