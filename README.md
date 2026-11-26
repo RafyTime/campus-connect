@@ -10,9 +10,12 @@ With an account, you can follow groups, mark interest in events, register for ev
 
 See the [Phase 2 core release checks](docs/evidence/phase-2/checks/16-core-release.md) for the tested journeys and deployed revision, and the [Phase 1 conception](docs/phase-1/conception-phase.md) for the original scope.
 
-## Stack
+## Project links
 
-SvelteKit with the Node adapter, Svelte 5, TypeScript, Tailwind CSS, shadcn-svelte, Better Auth, Drizzle ORM, SQLite/libSQL, Bun, Vite+ (Oxlint, Oxfmt, and Vitest), Playwright, GitHub Actions, and Railway.
+- [Phase 2 acceptance evidence](docs/.work/01-phase-2-campus-connect/acceptance-evidence.md)
+- [Application routes](src/routes)
+- [Domain glossary](GLOSSARY.md)
+- [Deployment guide](docs/deployment.md)
 
 ## Local setup
 
