@@ -3,7 +3,7 @@
 	import { Alert02Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 	import { HugeiconsIcon } from '@hugeicons/svelte';
 	import { getAppUpdates } from '#lib/shell/app-updates.svelte.js';
-	import { formatCampusSchedule } from '#lib/shared/campus-time.js';
+	import { campusTimeZone, formatCampusSchedule } from '#lib/shared/campus-time.js';
 	import { getConnectivity } from '#lib/shell/connectivity.svelte.js';
 	import { displayInitials } from '#lib/shared/display-initials.js';
 	import EventCard from '#lib/modules/events/event-card.svelte';
@@ -452,7 +452,7 @@
 			<Field.Group>
 				<Field.Set>
 					<Field.Legend variant="label">Schedule</Field.Legend>
-					<Field.Description>Enter all dates and times in Europe/Berlin.</Field.Description>
+					<Field.Description>Enter all dates and times in {campusTimeZone}.</Field.Description>
 					<Field.Group class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
 						{#each ['startsAt', 'endsAt'] as field (field)}
 							{@const key = field === 'startsAt' ? 'startsAt' : 'endsAt'}

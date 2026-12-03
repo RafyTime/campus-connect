@@ -91,10 +91,10 @@ export function parseEventDetails(input: unknown, now: Date, requireFutureStart:
 		fieldErrors.description = 'Enter a description between 20 and 2,000 characters.';
 	if (tagIds.length < 1 || tagIds.length > 3 || tagIds.some((id) => !id))
 		fieldErrors.tagIds = 'Choose one to three Tags.';
-	if (!startsAt) fieldErrors.startsAt = 'Choose an unambiguous date and time in Europe/Berlin.';
+	if (!startsAt) fieldErrors.startsAt = `Choose an unambiguous date and time in ${campusTimeZone}.`;
 	else if (requireFutureStart && startsAt <= now)
 		fieldErrors.startsAt = 'Start must be in the future.';
-	if (!endsAt) fieldErrors.endsAt = 'Choose an unambiguous date and time in Europe/Berlin.';
+	if (!endsAt) fieldErrors.endsAt = `Choose an unambiguous date and time in ${campusTimeZone}.`;
 	else if (startsAt && endsAt <= startsAt) fieldErrors.endsAt = 'End must be after start.';
 	if (!responseMode) fieldErrors.responseMode = 'Choose a response mode.';
 	if (responseMode === 'registration') {

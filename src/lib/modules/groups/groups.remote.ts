@@ -2,18 +2,18 @@ import { error, invalid, redirect } from '@sveltejs/kit';
 import { command, form, getRequestEvent, query } from '$app/server';
 import { systemClock } from '#lib/server/clock.js';
 import {
-	followGroup as followGroupFromApplication,
-	createGroup as createGroupFromApplication,
-	editGroup as editGroupFromApplication,
+	followGroup as followGroupOperation,
+	createGroup as createGroupOperation,
+	editGroup as editGroupOperation,
 	getPublicGroup,
-	listPublicGroups as listPublicGroupsFromApplication,
-	unfollowGroup as unfollowGroupFromApplication
+	listPublicGroups as listPublicGroupsOperation,
+	unfollowGroup as unfollowGroupOperation
 } from '#lib/modules/groups/server/groups.js';
 import { getDb } from '#lib/server/db/index.js';
 import type { GroupSaveResult } from '#lib/modules/groups/server/groups.js';
 
 export const listPublicGroups = query(async () => {
-	return listPublicGroupsFromApplication(getDb());
+	return listPublicGroupsOperation(getDb());
 });
 
 export const loadPublicGroup = query('unchecked', async (groupId: string) => {
@@ -36,15 +36,15 @@ export const loadPublicGroup = query('unchecked', async (groupId: string) => {
 });
 
 export const followGroup = command('unchecked', async (groupId: unknown) => {
-	return mutateFollow(groupId, followGroupFromApplication);
+	return mutateFollow(groupId, followGroupOperation);
 });
 
 export const unfollowGroup = command('unchecked', async (groupId: unknown) => {
-	return mutateFollow(groupId, unfollowGroupFromApplication);
+	return mutateFollow(groupId, unfollowGroupOperation);
 });
 
 export const createGroupForm = form('unchecked', async (data) => {
-	const result = await createGroupFromApplication(
+	const result = await createGroupOperation(
 		getDb(),
 		systemClock,
 		getRequestEvent().locals.user ?? null,
@@ -57,7 +57,7 @@ export const createGroupForm = form('unchecked', async (data) => {
 
 export const editGroupForm = form('unchecked', async (data) => {
 	const groupId = typeof data.groupId === 'string' ? data.groupId : '';
-	const result = await editGroupFromApplication(
+	const result = await editGroupOperation(
 		getDb(),
 		systemClock,
 		getRequestEvent().locals.user ?? null,
@@ -92,7 +92,7 @@ function groupSaveError(result: Extract<GroupSaveResult, { ok: false }>): never 
 	invalid(messages[result.reason]);
 }
 
-async function mutateFollow(groupId: unknown, mutate: typeof followGroupFromApplication) {
+async function mutateFollow(groupId: unknown, mutate: typeof followGroupOperation) {
 	if (typeof groupId !== 'string' || groupId.length === 0) {
 		error(400, 'Invalid Group');
 	}
