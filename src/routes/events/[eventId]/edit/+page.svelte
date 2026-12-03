@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import EventCancellation from '#lib/components/event-cancellation.svelte';
-	import EventDetailsForm from '#lib/components/event-details-form.svelte';
+	import EventCancellation from '#lib/modules/events/event-cancellation.svelte';
+	import EventDetailsForm from '#lib/modules/events/event-details-form.svelte';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { loadEventAuthoringOptions, loadEventForManagement } from '#lib/events.remote.js';
+	import {
+		loadEventAuthoringOptions,
+		loadEventForManagement
+	} from '#lib/modules/events/events.remote.js';
 	const event = $derived(await loadEventForManagement(page.params.eventId ?? ''));
 	const options = await loadEventAuthoringOptions();
 </script>

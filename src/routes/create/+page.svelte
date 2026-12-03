@@ -1,6 +1,6 @@
 <script lang="ts">
-	import EventDetailsForm from '#lib/components/event-details-form.svelte';
-	import { loadEventAuthoringOptions } from '#lib/events.remote.js';
+	import EventDetailsForm from '#lib/modules/events/event-details-form.svelte';
+	import { loadEventAuthoringOptions } from '#lib/modules/events/events.remote.js';
 	const options = await loadEventAuthoringOptions();
 </script>
 

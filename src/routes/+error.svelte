@@ -4,7 +4,7 @@
 		Search01Icon,
 		WifiDisconnected01Icon
 	} from '@hugeicons/core-free-icons';
-	import { getConnectivity } from '#lib/connectivity.svelte.js';
+	import { getConnectivity } from '#lib/shell/connectivity.svelte.js';
 	import { HugeiconsIcon } from '@hugeicons/svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';

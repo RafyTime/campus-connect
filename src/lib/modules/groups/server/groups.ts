@@ -1,0 +1,315 @@
+import { and, asc, eq } from 'drizzle-orm';
+import type { Database } from '#lib/server/db/index.js';
+import { group, groupMembership } from '#lib/server/db/schema.js';
+import type { GroupMembershipRole } from '#lib/server/db/domain.schema.js';
+import type { Clock } from '#lib/server/clock.js';
+import type {
+	GroupFollowResult,
+	PublicGroupDetail,
+	PublicGroupSummary
+} from '#lib/modules/groups/public-group.js';
+import { displayInitials } from '#lib/shared/display-initials.js';
+import { imageAttribution, publicImageUrl } from '#lib/server/remote-images.js';
+import { discoverPublicEventsForGroup } from '#lib/modules/events/server/events.js';
+import { groupNameKey } from '#lib/server/group-name.js';
+
+const groupWithMemberships = {
+	memberships: { with: { user: true } }
+} as const;
+
+export type GroupDetails = { name: string; description: string };
+export type GroupFieldErrors = Partial<Record<keyof GroupDetails, string>>;
+export type GroupSaveResult =
+	| { ok: true; groupId: string }
+	| {
+			ok: false;
+			reason:
+				| 'unauthenticated'
+				| 'invalid'
+				| 'name-taken'
+				| 'unavailable'
+				| 'not-found'
+				| 'system-managed'
+				| 'forbidden';
+			fieldErrors?: GroupFieldErrors;
+	  };
+
+export function parseGroupDetails(
+	input: unknown
+): { ok: true; value: GroupDetails } | { ok: false; fieldErrors: GroupFieldErrors } {
+	const data =
+		typeof input === 'object' && input !== null ? (input as Record<string, unknown>) : {};
+	const name = typeof data.name === 'string' ? data.name.trim() : '';
+	const description = typeof data.description === 'string' ? data.description.trim() : '';
+	const fieldErrors: GroupFieldErrors = {};
+	if (name.length < 2 || name.length > 80) {
+		fieldErrors.name = 'Enter a Group name between 2 and 80 characters.';
+	}
+	if (description.length < 10 || description.length > 300) {
+		fieldErrors.description = 'Enter a description between 10 and 300 characters.';
+	}
+	return Object.keys(fieldErrors).length
+		? { ok: false, fieldErrors }
+		: { ok: true, value: { name, description } };
+}
+
+export async function createGroup(
+	db: Database,
+	clock: Clock,
+	actor: { id: string } | null,
+	input: unknown
+): Promise<GroupSaveResult> {
+	if (!actor) return { ok: false, reason: 'unauthenticated' };
+	const parsed = parseGroupDetails(input);
+	if (!parsed.ok) return { ok: false, reason: 'invalid', fieldErrors: parsed.fieldErrors };
+	const groupId = crypto.randomUUID();
+	try {
+		return await db.withTransaction(async (tx) => {
+			const now = clock.now();
+			await tx.insert(group).values({
+				id: groupId,
+				...parsed.value,
+				nameKey: groupNameKey(parsed.value.name),
+				imageUrl: null,
+				systemManaged: false,
+				createdAt: now,
+				updatedAt: now
+			});
+			await tx.insert(groupMembership).values({ userId: actor.id, groupId, role: 'owner' });
+			return { ok: true, groupId };
+		});
+	} catch (error) {
+		return { ok: false, reason: isUniqueConstraint(error) ? 'name-taken' : 'unavailable' };
+	}
+}
+
+export async function editGroup(
+	db: Database,
+	clock: Clock,
+	actor: { id: string } | null,
+	groupId: string,
+	input: unknown
+): Promise<GroupSaveResult> {
+	if (!actor) return { ok: false, reason: 'unauthenticated' };
+	try {
+		return await db.withTransaction(async (tx) => {
+			const row = await tx.query.group.findFirst({
+				where: eq(group.id, groupId),
+				with: { memberships: true }
+			});
+			if (!row) return { ok: false, reason: 'not-found' };
+			if (row.systemManaged) return { ok: false, reason: 'system-managed' };
+			if (
+				!row.memberships.some(
+					(membership) => membership.userId === actor.id && membership.role === 'owner'
+				)
+			) {
+				return { ok: false, reason: 'forbidden' };
+			}
+			const parsed = parseGroupDetails(input);
+			if (!parsed.ok) return { ok: false, reason: 'invalid', fieldErrors: parsed.fieldErrors };
+			await tx
+				.update(group)
+				.set({ ...parsed.value, nameKey: groupNameKey(parsed.value.name), updatedAt: clock.now() })
+				.where(eq(group.id, groupId));
+			return { ok: true, groupId };
+		});
+	} catch (error) {
+		return { ok: false, reason: isUniqueConstraint(error) ? 'name-taken' : 'unavailable' };
+	}
+}
+
+export async function listPublicGroups(db: Database): Promise<PublicGroupSummary[]> {
+	const rows = await db.query.group.findMany({
+		with: groupWithMemberships,
+		orderBy: [asc(group.name)]
+	});
+
+	return rows.map(toSummary);
+}
+
+export async function getPublicGroup(
+	db: Database,
+	clock: Clock,
+	groupId: string,
+	actorUserId?: string | null
+): Promise<PublicGroupDetail | null> {
+	const row = await db.query.group.findFirst({
+		where: eq(group.id, groupId),
+		with: groupWithMemberships
+	});
+
+	if (!row) return null;
+
+	const upcomingEvents = await discoverPublicEventsForGroup(db, clock, groupId);
+	const viewerMembership = actorUserId
+		? row.memberships.find((membership) => membership.user.id === actorUserId)
+		: undefined;
+
+	return {
+		...toSummary(row),
+		upcomingEvents,
+		viewerRole: viewerMembership?.role ?? null
+	};
+}
+
+export async function followGroup(
+	db: Database,
+	actor: { id: string } | null,
+	groupId: string
+): Promise<GroupFollowResult> {
+	return applyGroupFollow(db, actor, groupId, 'follow');
+}
+
+export async function unfollowGroup(
+	db: Database,
+	actor: { id: string } | null,
+	groupId: string
+): Promise<GroupFollowResult> {
+	return applyGroupFollow(db, actor, groupId, 'unfollow');
+}
+
+async function applyGroupFollow(
+	db: Database,
+	actor: { id: string } | null,
+	groupId: string,
+	intent: 'follow' | 'unfollow'
+): Promise<GroupFollowResult> {
+	if (!actor) {
+		return { ok: false, reason: 'unauthenticated' };
+	}
+
+	try {
+		return await db.withTransaction(async (tx) => {
+			const row = await tx.query.group.findFirst({
+				where: eq(group.id, groupId),
+				with: { memberships: true }
+			});
+
+			if (!row) {
+				return { ok: false, reason: 'not-found' };
+			}
+
+			const existing = row.memberships.find((membership) => membership.userId === actor.id);
+
+			if (existing?.role === 'owner' || existing?.role === 'representative') {
+				return { ok: false, reason: 'role-restricted' };
+			}
+
+			const subscriberCount = row.memberships.filter(
+				(membership) => membership.role === 'subscriber'
+			).length;
+
+			if (intent === 'follow') {
+				if (!existing) {
+					await tx.insert(groupMembership).values({
+						userId: actor.id,
+						groupId,
+						role: 'subscriber'
+					});
+				}
+
+				return {
+					ok: true,
+					following: true,
+					subscriberCount: existing ? subscriberCount : subscriberCount + 1
+				};
+			}
+
+			if (existing?.role === 'subscriber') {
+				await tx
+					.delete(groupMembership)
+					.where(
+						and(
+							eq(groupMembership.userId, actor.id),
+							eq(groupMembership.groupId, groupId),
+							eq(groupMembership.role, 'subscriber')
+						)
+					);
+			}
+
+			return {
+				ok: true,
+				following: false,
+				subscriberCount: existing?.role === 'subscriber' ? subscriberCount - 1 : subscriberCount
+			};
+		});
+	} catch (error) {
+		if (isUniqueConstraint(error)) {
+			return readFollowState(db, actor.id, groupId);
+		}
+
+		return { ok: false, reason: 'unavailable' };
+	}
+}
+
+async function readFollowState(
+	db: Database,
+	userId: string,
+	groupId: string
+): Promise<GroupFollowResult> {
+	const row = await db.query.group.findFirst({
+		where: eq(group.id, groupId),
+		with: { memberships: true }
+	});
+
+	if (!row) {
+		return { ok: false, reason: 'not-found' };
+	}
+
+	const existing = row.memberships.find((membership) => membership.userId === userId);
+
+	if (existing?.role === 'owner' || existing?.role === 'representative') {
+		return { ok: false, reason: 'role-restricted' };
+	}
+
+	return {
+		ok: true,
+		following: existing?.role === 'subscriber',
+		subscriberCount: row.memberships.filter((membership) => membership.role === 'subscriber').length
+	};
+}
+
+function isUniqueConstraint(error: unknown): boolean {
+	const cause = error instanceof Error && error.cause instanceof Error ? error.cause.message : '';
+	const message = error instanceof Error ? `${error.message}\n${cause}` : String(error);
+	return /UNIQUE/i.test(message);
+}
+
+type LoadedGroup = {
+	id: string;
+	name: string;
+	description: string;
+	imageUrl: string | null;
+	systemManaged: boolean;
+	memberships: {
+		role: GroupMembershipRole;
+		user: { id: string; name: string };
+	}[];
+};
+
+function toSummary(row: LoadedGroup): PublicGroupSummary {
+	const ownerMembership = row.memberships.find((membership) => membership.role === 'owner');
+
+	if (!ownerMembership) {
+		throw new Error(`Group ${row.id} is missing its owner`);
+	}
+
+	const imageUrl = publicImageUrl(row.imageUrl);
+
+	return {
+		id: row.id,
+		name: row.name,
+		description: row.description,
+		imageUrl,
+		imageAttribution: imageAttribution(imageUrl),
+		initials: displayInitials(row.name),
+		owner: {
+			id: ownerMembership.user.id,
+			displayName: ownerMembership.user.name
+		},
+		subscriberCount: row.memberships.filter((membership) => membership.role === 'subscriber')
+			.length,
+		systemManaged: row.systemManaged
+	};
+}

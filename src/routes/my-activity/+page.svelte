@@ -1,10 +1,10 @@
 <script lang="ts">
-	import EventCard from '#lib/components/event-card.svelte';
+	import EventCard from '#lib/modules/events/event-card.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import { loadMyActivity } from '#lib/participation.remote.js';
-	import { eventStatusLabel } from '#lib/event-labels.js';
+	import { loadMyActivity } from '#lib/modules/participation/participation.remote.js';
+	import { eventStatusLabel } from '#lib/modules/events/event-labels.js';
 	const events = $derived(await loadMyActivity());
 </script>
 

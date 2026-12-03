@@ -2,14 +2,14 @@
 
 Date: 2026-10-10, Europe/Budapest
 
-Scope: [ticket 08](../../../.work/phase-2-campus-connect/tasks/08-publish-public-personal-events.md). These checks use disposable SQLite databases and an isolated preview of the built application. They are local implementation evidence. Final Railway checks and captures remain planned.
+Scope: [ticket 08](../../../.work/01-phase-2-campus-connect/tasks/08-publish-public-personal-events.md). These checks use disposable SQLite databases and an isolated preview of the built application. They are local implementation evidence. Final Railway checks and captures remain planned.
 
 ## Automated evidence
 
-- [Application tests](../../../../src/lib/server/application/event-authoring.spec.ts) cover immediate public publication, author management, every exposed field, title and description boundaries, normalized and deduplicated Tag choices, capacity rules, authentication, author authorization, immutable host, fixed public visibility, curated and manual Locations, stored coordinates, read-only history, and idempotent catalog seeding. Berlin time cases cover summer, winter, invalid calendar dates, skipped and repeated clock times, clock-change transitions, and overnight schedules.
-- [Browser tests](../../../../src/routes/event-authoring.e2e.ts) cover the personal publication journey, visitor discovery, My events, persisted editing, protected return paths, empty state, validation recovery, request failures, pending submissions, and layouts at 360x800, 768x1024, and 1440x900. Axe scans cover Create, edit, and populated My events at phone and desktop widths.
-- [Existing discovery tests](../../../../src/lib/server/application/events.spec.ts) verify the public Event contract with Location coordinates available through the detail read operation.
-- [Seed tests](../../../../src/lib/server/seed.spec.ts) continue to verify stable identifiers and idempotent content seeding. The authoring catalog can also be seeded independently of demonstration Events and Users.
+- [Application tests](../../../../src/lib/modules/events/server/event-authoring.spec.ts) cover immediate public publication, author management, every exposed field, title and description boundaries, normalized and deduplicated Tag choices, capacity rules, authentication, author authorization, immutable host, fixed public visibility, curated and manual Locations, stored coordinates, read-only history, and idempotent catalog seeding. Berlin time cases cover summer, winter, invalid calendar dates, skipped and repeated clock times, clock-change transitions, and overnight schedules.
+- [Browser tests](../../../../e2e/event-authoring.e2e.ts) cover the personal publication journey, visitor discovery, My events, persisted editing, protected return paths, empty state, validation recovery, request failures, pending submissions, and layouts at 360x800, 768x1024, and 1440x900. Axe scans cover Create, edit, and populated My events at phone and desktop widths.
+- [Existing discovery tests](../../../../src/lib/modules/events/server/events.spec.ts) verify the public Event contract with Location coordinates available through the detail read operation.
+- [Seed tests](../../../../src/lib/server/seed/seed.spec.ts) continue to verify stable identifiers and idempotent content seeding. The authoring catalog can also be seeded independently of demonstration Events and Users.
 
 ## Check results
 

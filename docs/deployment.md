@@ -12,7 +12,7 @@ The workflow in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs o
 
 1. formatting and linting;
 2. Svelte and TypeScript checks;
-3. unit, browser-component, and end-to-end tests, plus the production Node-adapter build.
+3. unit and end-to-end tests, plus the production Node-adapter build.
 
 The CI environment uses non-production values solely so the application can build and test. Production secrets stay in Railway.
 

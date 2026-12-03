@@ -2,13 +2,13 @@
 
 Date: 2026-10-12, Europe/Budapest
 
-Scope: [ticket 09](../../../.work/phase-2-campus-connect/tasks/09-publish-public-group-events.md). Checks use disposable SQLite databases and an isolated preview of the built application. Final Railway checks and captures remain planned.
+Scope: [ticket 09](../../../.work/01-phase-2-campus-connect/tasks/09-publish-public-group-events.md). Checks use disposable SQLite databases and an isolated preview of the built application. Final Railway checks and captures remain planned.
 
 ## Automated evidence
 
-- [Group application tests](../../../../src/lib/server/application/group-event-authoring.spec.ts) cover seeded owner and representative publication, acting author and Group attribution, public discovery, shared management, immutable host and author during edits, forbidden subscriber and unrelated User roles, unauthenticated rejection, role removal and demotion, authorized host choices, Campus Updates protection, read-only history, shared validation, all response modes, normalized Tags, and curated and plain-text Locations.
-- [Personal application tests](../../../../src/lib/server/application/event-authoring.spec.ts) continue to exercise the same authoring operations and shared validation, including field boundaries, Berlin timezone transitions, fixed public visibility, author-only personal management, and catalog seeding.
-- [Group browser tests](../../../../src/routes/group-event-authoring.e2e.ts) cover both seeded manager publication journeys, visitor discovery through Discover and Group details, My events, editing by the other manager, visitor redirects, forbidden roles and forged host choices, validation recovery, request failures, pending submission, empty host and Event lists, read-only history, overflow, touch targets, and accessibility at 360x800, 768x1024, and 1440x900.
+- [Group application tests](../../../../src/lib/modules/events/server/group-event-authoring.spec.ts) cover seeded owner and representative publication, acting author and Group attribution, public discovery, shared management, immutable host and author during edits, forbidden subscriber and unrelated User roles, unauthenticated rejection, role removal and demotion, authorized host choices, Campus Updates protection, read-only history, shared validation, all response modes, normalized Tags, and curated and plain-text Locations.
+- [Personal application tests](../../../../src/lib/modules/events/server/event-authoring.spec.ts) continue to exercise the same authoring operations and shared validation, including field boundaries, Berlin timezone transitions, fixed public visibility, author-only personal management, and catalog seeding.
+- [Group browser tests](../../../../e2e/group-event-authoring.e2e.ts) cover both seeded manager publication journeys, visitor discovery through Discover and Group details, My events, editing by the other manager, visitor redirects, forbidden roles and forged host choices, validation recovery, request failures, pending submission, empty host and Event lists, read-only history, overflow, touch targets, and accessibility at 360x800, 768x1024, and 1440x900.
 - [Test account seeding](../../../../src/lib/server/testing/seed-accounts.ts) adds credentials only through the disposable browser runner. Setup repeats the seed before sign-in to verify idempotency. The ordinary demonstration seed does not create password accounts, and the existing Group fixtures supply every authorization role.
 
 ## Check results

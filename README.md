@@ -13,8 +13,10 @@ See the [Phase 2 core release checks](docs/evidence/phase-2/checks/16-core-relea
 ## Project links
 
 - [Phase 2 acceptance evidence](docs/.work/01-phase-2-campus-connect/acceptance-evidence.md)
+- [Architecture guide](docs/architecture.md), including the [directory map](docs/architecture.md#directory-map)
 - [Application routes](src/routes)
 - [Domain glossary](GLOSSARY.md)
+- [Architecture decisions](docs/adr/)
 - [Deployment guide](docs/deployment.md)
 
 ## Local setup

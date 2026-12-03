@@ -5,13 +5,13 @@
 	import { HugeiconsIcon } from '@hugeicons/svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import EventCard from '#lib/components/event-card.svelte';
-	import HostAvatar from '#lib/components/host-avatar.svelte';
+	import EventCard from '#lib/modules/events/event-card.svelte';
+	import HostAvatar from '#lib/shared/host-avatar.svelte';
 	import * as Empty from '#lib/components/ui/empty/index.js';
-	import GroupFollowControls from '#lib/components/group-follow-controls.svelte';
-	import { subscriberCountLabel } from '#lib/group-labels.js';
-	import { loadPublicGroup } from '#lib/groups.remote.js';
-	import ProtectedActionDialog from '#lib/components/protected-action-dialog.svelte';
+	import GroupFollowControls from '#lib/modules/groups/group-follow-controls.svelte';
+	import { subscriberCountLabel } from '#lib/modules/groups/group-labels.js';
+	import { loadPublicGroup } from '#lib/modules/groups/groups.remote.js';
+	import ProtectedActionDialog from '#lib/modules/accounts/protected-action-dialog.svelte';
 
 	const group = $derived(await loadPublicGroup(page.params.groupId ?? ''));
 	const user = $derived(page.data.user);

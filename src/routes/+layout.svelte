@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Connectivity, setConnectivity } from '#lib/connectivity.svelte.js';
-	import { AppUpdates, setAppUpdates } from '#lib/app-updates.svelte.js';
+	import { Connectivity, setConnectivity } from '#lib/shell/connectivity.svelte.js';
+	import { AppUpdates, setAppUpdates } from '#lib/shell/app-updates.svelte.js';
 	import { afterNavigate } from '$app/navigation';
-	import { MobileInstallation, setMobileInstallation } from '#lib/mobile-installation.svelte.js';
+	import {
+		MobileInstallation,
+		setMobileInstallation
+	} from '#lib/shell/mobile-installation.svelte.js';
 	import { ModeWatcher } from 'mode-watcher';
 	import favicon from '#lib/assets/favicon.svg';
-	import AppShell from '#lib/components/app-shell.svelte';
+	import AppShell from '#lib/shell/app-shell.svelte';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import './layout.css';
 
