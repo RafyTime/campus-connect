@@ -8,7 +8,7 @@ Phase 1 is complete and approved. The tutor confirmed that the concept meets the
 
 The source in this repository implements these Phase 2 capabilities:
 
-- Visitors browse, search and filter public Events on Discover, open Event details, and browse Groups.
+- Visitors browse public Events on Discover and filter them by Tag, date, response mode, Group and host type, open Event details, and browse Groups.
 - Users register, sign in, sign out and change their display name with Better Auth email/password accounts.
 - Creators publish, edit and cancel personal Events and Group Events, and manage them under My events.
 - Users create and edit Groups and subscribe to or unsubscribe from them.
@@ -44,7 +44,7 @@ vp dev
 
 Replace the example `BETTER_AUTH_SECRET` in `.env` before using authentication. Keep `.env` out of version control.
 
-Use the global `vp` command for the workflow below. It selects the declared environment and delegates project tooling to the pinned local Vite+ 1.0.0 package.
+Use the global `vp` command for the workflow below. It selects the declared environment and delegates project tooling to the pinned local Vite+ 1.4.0 package.
 
 | Operation                                          | Command                                    |
 | -------------------------------------------------- | ------------------------------------------ |
